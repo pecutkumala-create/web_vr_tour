@@ -31,16 +31,134 @@
         justify-content: center;
       }
 
+      #unity-canvas-container {
+        position: relative;
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+      }
+
       #unity-canvas {
         width: 100% !important;
         height: 100% !important;
-        border-radius: 12px;
-        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+        display: block;
       }
 
       #unity-footer {
         width: 100%;
         margin-top: 8px;
+        color: #ffffff;
+      }
+
+      #unity-footer a {
+        color: #60a5fa;
+      }
+
+      #unity-webgl-logo {
+        filter: invert(1);
+      }
+
+      #unity-loading-bar {
+        position: absolute !important;
+        inset: 0 !important;
+        left: 0 !important;
+        top: 0 !important;
+        transform: none !important;
+        width: 100% !important;
+        height: 100% !important;
+        margin: 0 !important;
+        background: radial-gradient(circle at center, #1e3a8a 0%, #0f172a 100%);
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        z-index: 10;
+        font-family: "Segoe UI", Arial, sans-serif;
+      }
+
+      .loading-wrapper {
+        width: 75%;
+        max-width: 520px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      }
+
+      #loading-percentage {
+        font-size: 4.5rem;
+        font-weight: 800;
+        color: #ffffff;
+        text-shadow: 0 2px 1px rgba(255, 255, 255, 0.18), 0 -2px 3px rgba(0, 0, 0, 0.55);
+        letter-spacing: -1px;
+        margin-bottom: 14px;
+        user-select: none;
+      }
+
+      .progress-track-wrapper {
+        position: relative;
+        width: 100%;
+      }
+
+      #unity-progress-bar-empty {
+        width: 100% !important;
+        height: 22px !important;
+        margin: 0 !important;
+        padding: 3px !important;
+        box-sizing: border-box !important;
+        background: #091124 !important;
+        border-radius: 999px !important;
+        box-shadow: inset 0 3px 6px rgba(0, 0, 0, 0.65), 0 1px 1px rgba(255, 255, 255, 0.15) !important;
+        border: none !important;
+        overflow: visible !important;
+      }
+
+      #unity-progress-bar-full {
+        position: relative;
+        width: 0%;
+        height: 100% !important;
+        margin: 0 !important;
+        background: linear-gradient(180deg, #ffffff 0%, #cbd5e1 100%) !important;
+        border-radius: 999px !important;
+        box-shadow: 0 0 14px rgba(255, 255, 255, 0.7);
+      }
+
+      #unity-progress-bar-full::after {
+        content: "";
+        position: absolute;
+        right: 0;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 18px;
+        height: 18px;
+        background: #ffffff;
+        border-radius: 50%;
+        box-shadow: 0 0 16px 4px rgba(255, 255, 255, 0.95);
+      }
+
+      #progress-badge {
+        position: absolute;
+        top: 32px;
+        left: 0%;
+        transform: translateX(-50%);
+        background: linear-gradient(180deg, #f8fafc 0%, #cbd5e1 100%);
+        color: #0f172a;
+        font-size: 0.78rem;
+        font-weight: 800;
+        padding: 5px 14px;
+        border-radius: 5px;
+        box-shadow: 0 3px 6px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+        white-space: nowrap;
+      }
+
+      #progress-badge::before {
+        content: "";
+        position: absolute;
+        top: -6px;
+        left: 50%;
+        transform: translateX(-50%);
+        border-left: 6px solid transparent;
+        border-right: 6px solid transparent;
+        border-bottom: 6px solid #f8fafc;
       }
     </style>
   </head>
@@ -48,18 +166,23 @@
     <div id="unity-container">
       <div id="unity-canvas-container">
         <canvas id="unity-canvas" style="width: 100%; height: 100%;"></canvas>
-      </div>
-      <div id="unity-loading-bar">
-        <div id="unity-logo"></div>
-        <div id="unity-progress-bar-empty">
-          <div id="unity-progress-bar-full"></div>
+        <div id="unity-loading-bar">
+          <div class="loading-wrapper">
+            <div id="loading-percentage">0%</div>
+            <div class="progress-track-wrapper">
+              <div id="unity-progress-bar-empty">
+                <div id="unity-progress-bar-full"></div>
+              </div>
+              <div id="progress-badge">LOADING</div>
+            </div>
+          </div>
         </div>
       </div>
       <div id="unity-footer">
         <div id="unity-webgl-logo"></div>
         <button id="entervr" value="Enter VR" disabled>VR</button>
         <button id="enterar" value="Enter AR" disabled>AR</button>
-        <div id="unity-webxr-link">Using <a href="https://github.com/De-Panther/unity-webxr-export" target="_blank" title="WebXR Export">WebXR Export</a></div>
+        <div id="unity-webxr-link">Using <a href="https://github.com" target="_blank" title="WebXR Export">WebXR Export</a></div>
         <div id="unity-build-title">Virtual Tour UPI Cibiru</div>
       </div>
     </div>
@@ -82,24 +205,69 @@
       var canvasContainer = document.querySelector("#unity-canvas-container");
       var loadingBar = document.querySelector("#unity-loading-bar");
       var progressBarFull = document.querySelector("#unity-progress-bar-full");
+      var loadingPercentage = document.querySelector("#loading-percentage");
+      var progressBadge = document.querySelector("#progress-badge");
       var fullscreenButton = document.querySelector("#unity-fullscreen-button");
       var unityInstance = null;
-      
 
       canvasContainer.style.width = "85vw";
       canvasContainer.style.height = "85vh";
-      loadingBar.style.display = "block";
+      loadingBar.style.display = "flex";
+
+      var targetProgress = 0;
+      var currentProgress = 0;
+      var isUnityLoaded = false;
+
+      function updateLoadingUI(value) {
+        var percent = Math.round(value);
+        progressBarFull.style.width = percent + "%";
+        loadingPercentage.textContent = percent + "%";
+        progressBadge.style.left = percent + "%";
+
+        if (percent >= 90 && percent < 100) {
+          progressBadge.textContent = "MENYIAPKAN...";
+        } else if (percent >= 100) {
+          progressBadge.textContent = "SET!";
+        } else {
+          progressBadge.textContent = "LOADING";
+        }
+      }
+
+      function animateProgress() {
+        if (!isUnityLoaded) {
+          if (targetProgress >= 90 && currentProgress >= 89) {
+            currentProgress = Math.min(99, currentProgress + 0.05);
+          } else {
+            currentProgress += (targetProgress - currentProgress) * 0.06;
+          }
+          updateLoadingUI(currentProgress);
+          requestAnimationFrame(animateProgress);
+        } else {
+          currentProgress += (100 - currentProgress) * 0.25;
+          updateLoadingUI(currentProgress);
+
+          if (currentProgress >= 99.6) {
+            updateLoadingUI(100);
+            setTimeout(() => {
+              loadingBar.style.display = "none";
+            }, 350);
+          } else {
+            requestAnimationFrame(animateProgress);
+          }
+        }
+      }
+
+      requestAnimationFrame(animateProgress);
 
       var script = document.createElement("script");
       script.src = loaderUrl;
       script.onload = () => {
         createUnityInstance(canvas, config, (progress) => {
-          progressBarFull.style.width = 100 * progress + "%";
+          targetProgress = Math.max(targetProgress, progress * 100);
         }).then((instance) => {
           unityInstance = instance;
-          loadingBar.style.display = "none";
-          if (fullscreenButton)
-          {
+          isUnityLoaded = true;
+          if (fullscreenButton) {
             fullscreenButton.onclick = () => {
               unityInstance.SetFullscreen(1);
             };
