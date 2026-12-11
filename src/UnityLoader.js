@@ -5,8 +5,8 @@ const UnityLoader = ({ onIframeLoad }) => {
   useEffect(() => {
     const iframe = document.createElement("iframe");
    iframe.src = "/BuildOutput/index.html";
-    iframe.style.width = "960px";
-    iframe.style.height = "660px";
+    iframe.style.width = "1920px";
+    iframe.style.height = "1080px";
     iframe.style.border = "none";
     iframe.style.position = "absolute";
     iframe.style.top = "0";
